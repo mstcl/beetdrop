@@ -1,29 +1,52 @@
 {{define "watch"}}
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol viewBox="0 0 24 24" id="svgrepo-335247" fill="currentColor">
+    <path d="M19.146 4.854l-1.489 1.489A8 8 0 1 0 12 20a8.094 8.094 0 0 0 7.371-4.886 1 1 0 1 0-1.842-.779A6.071 6.071 0 0 1 12 18a6 6 0 1 1 4.243-10.243l-1.39 1.39a.5.5 0 0 0 .354.854H19.5A.5.5 0 0 0 20 9.5V5.207a.5.5 0 0 0-.854-.353z"/>
+  </symbol>
+  <symbol viewBox="0 0 24 24" id="svgrepo-335260" fill="currentColor">
+    <path d="M9.172 18.657a1 1 0 0 1-.707-.293l-5.657-5.657a1 1 0 0 1 1.414-1.414l4.95 4.95L19.778 5.636a1 1 0 0 1 1.414 1.414L9.879 18.364a1 1 0 0 1-.707.293z"/>
+  </symbol>
+  <symbol viewBox="0 0 24 24" id="svgrepo-335238" fill="currentColor">
+    <path d="M10.962 15.867a2.469 2.469 0 0 1-.69 1.377l-1.029 1.028a2.5 2.5 0 0 1-3.536-3.536l1.029-1.029a2.464 2.464 0 0 1 1.423-.694l1.781-1.781a4.425 4.425 0 0 0-4.619 1.062l-1.028 1.028a4.5 4.5 0 0 0 6.364 6.364l1.029-1.029a4.489 4.489 0 0 0 1.073-4.587zM19.686 4.293a4.511 4.511 0 0 0-6.364 0l-1.029 1.029a4.49 4.49 0 0 0-1.063 4.62l1.779-1.779a2.476 2.476 0 0 1 .7-1.427l1.029-1.029a2.5 2.5 0 0 1 3.536 3.536l-1.029 1.029a2.484 2.484 0 0 1-1.379.693l-1.796 1.794a4.409 4.409 0 0 0 4.587-1.072l1.029-1.029a4.5 4.5 0 0 0 0-6.365zM6 10a1 1 0 0 1-.316-.052l-3-1a1 1 0 1 1 .633-1.9l3 1A1 1 0 0 1 6 10zM21 17a1 1 0 0 1-.316-.052l-3-1a1 1 0 1 1 .633-1.9l3 1A1 1 0 0 1 21 17zM16 22a1 1 0 0 1-.949-.684l-1-3a1 1 0 0 1 1.9-.633l1 3A1 1 0 0 1 16 22zM9 7a1 1 0 0 1-.949-.684l-1-3a1 1 0 0 1 1.9-.633l1 3A1 1 0 0 1 9 7z"/>
+  </symbol>
+  <symbol viewBox="0 0 24 24" id="svgrepo-335241" fill="currentColor">
+    <path d="M20.269 5.614l-1.883-1.883a2.5 2.5 0 0 0-3.531 0l-9.562 9.562a1 1 0 0 0-.242.391l-2 6a1 1 0 0 0 1.265 1.265l6-2a1 1 0 0 0 .391-.242l9.562-9.562a2.5 2.5 0 0 0 0-3.531zM7.414 14L14 7.414 16.586 10 10 16.586zm-.977 1.851l1.712 1.712-2.568.856zm12.417-8.12L18 8.586 15.414 6l.854-.854a.5.5 0 0 1 .7 0l1.883 1.883a.5.5 0 0 1 .003.702z"/>
+  </symbol>
+  <symbol viewBox="0 0 24 24" id="svgrepo-335214" fill="currentColor">
+    <path d="M13.414 12l4.95-4.95a1 1 0 0 0-1.414-1.414L12 10.586l-4.95-4.95A1 1 0 0 0 5.636 7.05l4.95 4.95-4.95 4.95a1 1 0 0 0 1.414 1.414l4.95-4.95 4.95 4.95a1 1 0 0 0 1.414-1.414z"/>
+  </symbol>
+</svg>
 <div class="logs-head">
     <h2>watch</h2>
     <span class="muted">{{len .Listing.Dirs}} waiting{{if .Listing.Rejected}} ⋅ {{len .Listing.Rejected}} rejected{{end}}</span>
     <button class="icon-btn" title="refresh directory list" aria-label="refresh directory list" hx-get="/partials/watch?refresh=1" hx-target="#watch" hx-swap="innerHTML">
-      <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol viewBox="0 0 24 24" id="svgrepo-335247" fill="currentColor">
-        <path d="M19.146 4.854l-1.489 1.489A8 8 0 1 0 12 20a8.094 8.094 0 0 0 7.371-4.886 1 1 0 1 0-1.842-.779A6.071 6.071 0 0 1 12 18a6 6 0 1 1 4.243-10.243l-1.39 1.39a.5.5 0 0 0 .354.854H19.5A.5.5 0 0 0 20 9.5V5.207a.5.5 0 0 0-.854-.353z"/>
-      </symbol></svg>
       <svg aria-hidden="true"><use href="#svgrepo-335247" /></svg>
     </button>
     <button class="icon-btn" title="import all" aria-label="import all" hx-post="/import/scan" hx-target="#status" hx-swap="innerHTML" {{if .Snapshot.Busy}}disabled{{end}}>
-      <svg aria-hidden="true" viewBox="0 0 1024 1024"><path d="M854.4 661.312a32 32 0 0 1 31.68 27.648l0.32 4.352v128c0 39.168-30.208 71.296-68.544 74.432l-6.144 0.256h-598.4a74.688 74.688 0 0 1-74.368-68.544l-0.256-6.144v-128a32 32 0 0 1 63.68-4.352l0.32 4.352v128c0 5.12 3.456 9.28 8.192 10.432l2.432 0.256h598.4a10.688 10.688 0 0 0 10.368-8.192l0.32-2.496v-128a32 32 0 0 1 32-32zM512 128c17.664 0 32 16.768 32 37.376v434.56l183.744-183.68 3.264-2.88a32 32 0 0 1 41.984 48.128L535.04 699.52l-3.2 2.88a32 32 0 0 1-42.048-2.88L251.776 461.44l-2.88-3.264a32 32 0 0 1 2.88-41.984l3.2-2.88a32 32 0 0 1 42.048 2.88L480 599.296v-433.92C480 144.768 494.336 128 512 128z"/></svg>
+      <svg aria-hidden="true"><use href="#svgrepo-335260" /></svg>
     </button>
 </div>
 {{range .Listing.Dirs}}
 <div class="row">
-    <span class="folder">{{.Name}}{{if .Created}} <span class="muted">{{fmtCreated .Created}}</span>{{end}}</span>
+    <span class="folder">{{.Name}}{{if .Created}} <span class="muted">{{fmtCreated .Created}}</span>{{end}}{{if .Files}} <span class="muted">⋅ {{.Files}} files</span>{{end}}</span>
     <form hx-post="/import/resolve" hx-target="#status" hx-swap="innerHTML">
         <input type="hidden" name="folder" value="{{.Name}}">
-        <input name="mbid" size="36" placeholder="musicbrainz id" autocomplete="off">
-        <button name="mode" value="mbid" {{if $.Snapshot.Busy}}disabled{{end}}>mbid</button>
-        <button name="mode" value="asis" {{if $.Snapshot.Busy}}disabled{{end}}>as-is</button>
+        <button class="icon-btn" name="mode" value="auto" title="import" aria-label="import" {{if $.Snapshot.Busy}}disabled{{end}}>
+          <svg aria-hidden="true"><use href="#svgrepo-335260" /></svg>
+        </button>
+        <input name="mbid" size="36" maxlength="36" placeholder="musicbrainz id" autocomplete="off">
+        <button class="icon-btn" name="mode" value="mbid" title="mbid" aria-label="mbid" {{if $.Snapshot.Busy}}disabled{{end}}>
+          <svg aria-hidden="true"><use href="#svgrepo-335241" /></svg>
+        </button>
+        <button class="icon-btn" name="mode" value="asis" title="as-is" aria-label="as-is" {{if $.Snapshot.Busy}}disabled{{end}}>
+          <svg aria-hidden="true"><use href="#svgrepo-335238" /></svg>
+        </button>
     </form>
     <form hx-post="/watch/reject" hx-target="#status" hx-swap="innerHTML">
         <input type="hidden" name="folder" value="{{.Name}}">
-        <button class="danger" {{if $.Snapshot.Busy}}disabled{{end}}>reject</button>
+        <button class="icon-btn danger" title="reject" aria-label="reject" {{if $.Snapshot.Busy}}disabled{{end}}>
+          <svg aria-hidden="true"><use href="#svgrepo-335214" /></svg>
+        </button>
     </form>
 </div>
 {{else}}

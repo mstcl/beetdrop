@@ -5,11 +5,17 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/labstack/echo/v4"
 	"github.com/mstcl/beetdrop/internal/watcher"
 	"github.com/mstcl/beetdrop/internal/worker"
+)
+
+// mbidPattern https://musicbrainz.org/doc/MusicBrainz_Identifier
+var mbidPattern = regexp.MustCompile(
+	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`,
 )
 
 // Scan enqueues first pass (quiet import over the whole watch directory).
@@ -25,8 +31,8 @@ func (a *App) Scan(e echo.Context) error {
 	return e.String(http.StatusAccepted, "queued "+j.String())
 }
 
-// Resolve enqueues second pass for a single directory, either with a musicbrainz id
-// or as-is.
+// Resolve enqueues a job for a single directory: plain import, with a
+// musicbrainz id, or as-is.
 func (a *App) Resolve(e echo.Context) error {
 	folder := e.FormValue("folder")
 	mode := e.FormValue("mode")
@@ -40,11 +46,16 @@ func (a *App) Resolve(e echo.Context) error {
 	var j worker.Job
 
 	switch worker.Mode(mode) {
+	case worker.ModeAuto:
+		j = worker.Job{Mode: worker.ModeAuto, Folder: path}
 	case worker.ModeAsIs:
 		j = worker.Job{Mode: worker.ModeAsIs, Folder: path}
 	case worker.ModeMBID:
-		if mbid == "" {
-			return e.String(http.StatusBadRequest, "a musicbrainz id is required for mbid mode")
+		if !validMBID(mbid) {
+			return e.String(
+				http.StatusBadRequest,
+				"a valid 36 character musicbrainz id (uuid) is required for mbid mode",
+			)
 		}
 
 		j = worker.Job{Mode: worker.ModeMBID, Folder: path, MBID: mbid}
@@ -59,6 +70,12 @@ func (a *App) Resolve(e echo.Context) error {
 	a.bumpWatch(e)
 
 	return e.String(http.StatusAccepted, "queued "+j.String())
+}
+
+// validMBID reports whether s is a non-empty, canonical 36 character uuid
+// as documented at https://musicbrainz.org/doc/MusicBrainz_Identifier.
+func validMBID(s string) bool {
+	return mbidPattern.MatchString(s)
 }
 
 // Reject quarantines a stuck folder under /watch/.rejected.
