@@ -16,6 +16,7 @@ import (
 	"context"
 	"embed"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -44,6 +45,7 @@ var (
 		30*time.Second,
 		"how often to rescan the watch directory for the live list",
 	)
+	showVersion = flag.Bool("v", false, "Show version and exit")
 )
 
 //go:embed web
@@ -51,6 +53,14 @@ var web embed.FS
 
 func main() {
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Printf("beetdrop %v\n", handler.GitVersion())
+
+		return
+	}
+
+	log.Printf("beetdrop %v starting", handler.GitVersion())
 
 	var st *store.Store
 	if *dbPath != "" {

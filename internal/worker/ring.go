@@ -5,7 +5,7 @@ import (
 	"sync"
 )
 
-// ring is a fixed-capacity FIFO of log lines with a partially received
+// ring is a FIFO list of log lines with a partially received
 // trailing line, safe for concurrent writes from beet's stdout and stderr.
 type ring struct {
 	mu      sync.Mutex

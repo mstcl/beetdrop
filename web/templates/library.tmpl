@@ -3,6 +3,7 @@
 <p class="muted">db not provided &mdash; pass <code>-db /path/to/library.db</code> to browse the beets library</p>
 {{else}}
 <p class="muted">{{.CountAlbums}} albums ⋅ {{.CountItems}} tracks{{if .Query}} ⋅ results for &ldquo;{{.Query}}&rdquo;{{end}}</p>
+<div id="library-table">
 <table>
     <thead>
         <tr><th>artist</th><th>album</th><th>year</th><th>added</th></tr>
@@ -15,5 +16,6 @@
     {{end}}
     </tbody>
 </table>
+</div>
 {{end}}
 {{end}}

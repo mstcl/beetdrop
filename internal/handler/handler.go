@@ -30,6 +30,7 @@ func NewTemplate(fsys fs.FS) *Template {
 			template.New("").Funcs(template.FuncMap{
 				"fmtAdded":   fmtAdded,
 				"fmtCreated": fmtCreated,
+				"gitVersion": GitVersion,
 			}).ParseFS(fsys, "web/templates/*.tmpl"),
 		),
 	}
