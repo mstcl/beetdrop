@@ -21,7 +21,7 @@ Usage of ./beetdrop:
   -db string
     	path to the beets library database for read-only library search (optional)
   -debounce duration
-    	how long a folder must stay quiet before it is ready (default 5s)
+    	how long a directory must stay quiet before it is ready (default 5s)
   -watch string
     	path watched for incoming directories (default "/watch")
 ```
