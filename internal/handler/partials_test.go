@@ -8,9 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/labstack/echo/v4"
 	"github.com/mstcl/beetdrop/internal/store"
+	"github.com/mstcl/beetdrop/internal/watcher"
+	"github.com/mstcl/beetdrop/internal/worker"
 	_ "modernc.org/sqlite"
 )
 
@@ -65,6 +68,61 @@ insert into items (id, album_id) values (1, 1), (2, 1);
 	t.Cleanup(func() { st.Close() })
 
 	return st
+}
+
+func TestRejectedPartialListsQuarantine(t *testing.T) {
+	e := echo.New()
+	e.Renderer = NewTemplate(os.DirFS("../.."))
+
+	dir := t.TempDir()
+
+	if err := os.MkdirAll(filepath.Join(dir, watcher.RejectedDirName, "demo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	a := &App{Watcher: watcher.New(dir, time.Hour), Worker: worker.New()}
+
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/partials/rejected", nil)
+	c := e.NewContext(req, w)
+
+	if err := a.Rejected(c); err != nil {
+		t.Fatalf("rejected: %v", err)
+	}
+
+	body := w.Body.String()
+
+	if w.Code != http.StatusOK {
+		t.Errorf("status = %d, want 200", w.Code)
+	}
+
+	for _, want := range []string{"<details", "demo", "unreject"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body missing %q:\n%s", want, body)
+		}
+	}
+}
+
+func TestRejectedPartialEmpty(t *testing.T) {
+	e := echo.New()
+	e.Renderer = NewTemplate(os.DirFS("../.."))
+	a := &App{Watcher: watcher.New(t.TempDir(), time.Hour), Worker: worker.New()}
+
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/partials/rejected", nil)
+	c := e.NewContext(req, w)
+
+	if err := a.Rejected(c); err != nil {
+		t.Fatalf("rejected: %v", err)
+	}
+
+	if w.Code != http.StatusOK {
+		t.Errorf("status = %d, want 200", w.Code)
+	}
+
+	if body := w.Body.String(); strings.Contains(body, "<details") {
+		t.Errorf("empty quarantine should render nothing, got:\n%s", body)
+	}
 }
 
 func TestLibraryWithoutDB(t *testing.T) {

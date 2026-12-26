@@ -83,6 +83,11 @@ tr:last-child td {border-bottom:none}
 #library-results {margin-top:.75rem}
 #library-table {max-height:24rem;overflow-y:auto}
 #status {min-height:1.5rem;margin:1rem 0;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+#rejected:empty {display:none}
+details.rejected summary {font-size:1.1rem;font-weight:700;cursor:pointer}
+details.rejected summary .badge {margin-left:.25rem}
+.rejected .undo-btn {visibility:hidden;background:none;border:none;min-height:0;padding:0;color:var(--muted);font:inherit;font-weight:400;font-size:.75rem;text-decoration:underline;cursor:pointer}
+.rejected .row:hover .undo-btn,.rejected .row:focus-within .undo-btn {visibility:visible}
 footer {color:var(--muted);margin:2rem 0;text-align:center;font-size:.85rem}
     </style>
 </head>
@@ -92,6 +97,7 @@ footer {color:var(--muted);margin:2rem 0;text-align:center;font-size:.85rem}
     <span class="muted">beets import daemon</span>
 </header>
 <section id="watch" hx-get="/partials/watch" hx-trigger="load, every 30s, refreshWatch from:body" hx-swap="innerHTML"></section>
+<section id="rejected" hx-get="/partials/rejected" hx-trigger="load, every 30s, refreshWatch from:body" hx-swap="innerHTML"></section>
 <section id="library">
     <h2>library</h2>
     <p><input name="q" placeholder="search albums or artists&hellip;" autocomplete="off"
@@ -110,7 +116,14 @@ footer {color:var(--muted);margin:2rem 0;text-align:center;font-size:.85rem}
 document.body.addEventListener('htmx:afterSwap', () => {
     const box = document.getElementById('logbox')
     if (box) box.scrollTop = box.scrollHeight
+    const rejected = document.querySelector('details.rejected')
+    if (rejected) rejected.open = localStorage.getItem('rejectedOpen') === '1'
 })
+document.body.addEventListener('toggle', (evt) => {
+    if (evt.target.matches('details.rejected')) {
+        localStorage.setItem('rejectedOpen', evt.target.open ? '1' : '0')
+    }
+}, true)
 document.body.addEventListener('htmx:responseError', (evt) => {
     const s = document.getElementById('status')
     if (s) s.textContent = evt.detail.xhr.responseText

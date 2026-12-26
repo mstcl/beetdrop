@@ -1,0 +1,14 @@
+{{define "rejected"}}{{if .Listing.Rejected}}
+<details class="rejected">
+    <summary>rejected <span class="badge idle">{{len .Listing.Rejected}}</span></summary>
+    {{range .Listing.Rejected}}
+    <div class="row">
+        <span class="folder">{{.}}</span>
+        <form hx-post="/watch/unreject" hx-target="#status" hx-swap="innerHTML">
+            <input type="hidden" name="folder" value="{{.}}">
+            <button class="undo-btn" title="unreject" aria-label="unreject" {{if $.Snapshot.Busy}}disabled{{end}}>undo</button>
+        </form>
+    </div>
+    {{end}}
+</details>
+{{end}}{{end}}

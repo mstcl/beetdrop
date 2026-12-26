@@ -46,6 +46,21 @@ func postResolve(t *testing.T, a *App, form url.Values) *httptest.ResponseRecord
 	return c.Response().Writer.(*httptest.ResponseRecorder)
 }
 
+func postUnreject(t *testing.T, a *App, form url.Values) *httptest.ResponseRecorder {
+	t.Helper()
+
+	e := echo.New()
+	req := httptest.NewRequest(http.MethodPost, "/watch/unreject", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	c := e.NewContext(req, httptest.NewRecorder())
+
+	if err := a.Unreject(c); err != nil {
+		t.Fatalf("unreject: %v", err)
+	}
+
+	return c.Response().Writer.(*httptest.ResponseRecorder)
+}
+
 func TestResolveAutoImportsSingleFolder(t *testing.T) {
 	a := newActionApp(t)
 
@@ -125,6 +140,46 @@ func TestResolveUnknownMode(t *testing.T) {
 
 	if w.Code != http.StatusBadRequest {
 		t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
+	}
+}
+
+func TestUnrejectMovesFolderBack(t *testing.T) {
+	a := newActionApp(t)
+
+	if err := os.RemoveAll(filepath.Join(a.WatchDir, "demo")); err != nil {
+		t.Fatal(err)
+	}
+
+	rejected := filepath.Join(a.WatchDir, watcher.RejectedDirName, "demo")
+
+	if err := os.MkdirAll(rejected, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	w := postUnreject(t, a, url.Values{"folder": {"demo"}})
+
+	if w.Code != http.StatusOK {
+		t.Errorf("status = %d, want %d: %s", w.Code, http.StatusOK, w.Body.String())
+	}
+
+	if _, err := os.Stat(filepath.Join(a.WatchDir, "demo")); err != nil {
+		t.Errorf("folder not restored to watch root: %v", err)
+	}
+
+	if _, err := os.Stat(rejected); !os.IsNotExist(err) {
+		t.Errorf("folder still in .rejected: %v", err)
+	}
+}
+
+func TestUnrejectInvalidFolder(t *testing.T) {
+	a := newActionApp(t)
+
+	for _, name := range []string{"", ".", "..", "a/b", ".hidden", "../demo"} {
+		w := postUnreject(t, a, url.Values{"folder": {name}})
+
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("folder %q: status = %d, want %d", name, w.Code, http.StatusBadRequest)
+		}
 	}
 }
 
