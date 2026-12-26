@@ -47,18 +47,20 @@ func (a *App) Resolve(e echo.Context) error {
 
 	switch worker.Mode(mode) {
 	case worker.ModeAuto:
-		j = worker.Job{Mode: worker.ModeAuto, Folder: path}
+		if mbid != "" {
+			if !validMBID(mbid) {
+				return e.String(
+					http.StatusBadRequest,
+					"a valid 36 character musicbrainz id (uuid) is required for mbid mode",
+				)
+			}
+
+			j = worker.Job{Mode: worker.ModeMBID, Folder: path, MBID: mbid}
+		} else {
+			j = worker.Job{Mode: worker.ModeAuto, Folder: path}
+		}
 	case worker.ModeAsIs:
 		j = worker.Job{Mode: worker.ModeAsIs, Folder: path}
-	case worker.ModeMBID:
-		if !validMBID(mbid) {
-			return e.String(
-				http.StatusBadRequest,
-				"a valid 36 character musicbrainz id (uuid) is required for mbid mode",
-			)
-		}
-
-		j = worker.Job{Mode: worker.ModeMBID, Folder: path, MBID: mbid}
 	default:
 		return e.String(http.StatusBadRequest, fmt.Sprintf("unknown mode %q", mode))
 	}

@@ -9,9 +9,6 @@
   <symbol viewBox="0 0 24 24" id="svgrepo-335238" fill="currentColor">
     <path d="M10.962 15.867a2.469 2.469 0 0 1-.69 1.377l-1.029 1.028a2.5 2.5 0 0 1-3.536-3.536l1.029-1.029a2.464 2.464 0 0 1 1.423-.694l1.781-1.781a4.425 4.425 0 0 0-4.619 1.062l-1.028 1.028a4.5 4.5 0 0 0 6.364 6.364l1.029-1.029a4.489 4.489 0 0 0 1.073-4.587zM19.686 4.293a4.511 4.511 0 0 0-6.364 0l-1.029 1.029a4.49 4.49 0 0 0-1.063 4.62l1.779-1.779a2.476 2.476 0 0 1 .7-1.427l1.029-1.029a2.5 2.5 0 0 1 3.536 3.536l-1.029 1.029a2.484 2.484 0 0 1-1.379.693l-1.796 1.794a4.409 4.409 0 0 0 4.587-1.072l1.029-1.029a4.5 4.5 0 0 0 0-6.365zM6 10a1 1 0 0 1-.316-.052l-3-1a1 1 0 1 1 .633-1.9l3 1A1 1 0 0 1 6 10zM21 17a1 1 0 0 1-.316-.052l-3-1a1 1 0 1 1 .633-1.9l3 1A1 1 0 0 1 21 17zM16 22a1 1 0 0 1-.949-.684l-1-3a1 1 0 0 1 1.9-.633l1 3A1 1 0 0 1 16 22zM9 7a1 1 0 0 1-.949-.684l-1-3a1 1 0 0 1 1.9-.633l1 3A1 1 0 0 1 9 7z"/>
   </symbol>
-  <symbol viewBox="0 0 24 24" id="svgrepo-335241" fill="currentColor">
-    <path d="M20.269 5.614l-1.883-1.883a2.5 2.5 0 0 0-3.531 0l-9.562 9.562a1 1 0 0 0-.242.391l-2 6a1 1 0 0 0 1.265 1.265l6-2a1 1 0 0 0 .391-.242l9.562-9.562a2.5 2.5 0 0 0 0-3.531zM7.414 14L14 7.414 16.586 10 10 16.586zm-.977 1.851l1.712 1.712-2.568.856zm12.417-8.12L18 8.586 15.414 6l.854-.854a.5.5 0 0 1 .7 0l1.883 1.883a.5.5 0 0 1 .003.702z"/>
-  </symbol>
   <symbol viewBox="0 0 24 24" id="svgrepo-335214" fill="currentColor">
     <path d="M13.414 12l4.95-4.95a1 1 0 0 0-1.414-1.414L12 10.586l-4.95-4.95A1 1 0 0 0 5.636 7.05l4.95 4.95-4.95 4.95a1 1 0 0 0 1.414 1.414l4.95-4.95 4.95 4.95a1 1 0 0 0 1.414-1.414z"/>
   </symbol>
@@ -28,16 +25,13 @@
 </div>
 {{range .Listing.Dirs}}
 <div class="row">
-    <span class="folder">{{.Name}}{{if .Created}} <span class="muted">{{fmtCreated .Created}}</span>{{end}}{{if .Files}} <span class="muted">⋅ {{.Files}} files</span>{{end}}</span>
+    <span class="folder">{{.Name}}{{if .Created}} <span class="muted">{{fmtCreated .Created}}</span>{{end}} <span class="muted">⋅ {{.Files}} files</span></span>
     <form hx-post="/import/resolve" hx-target="#status" hx-swap="innerHTML">
         <input type="hidden" name="folder" value="{{.Name}}">
         <button class="icon-btn" name="mode" value="auto" title="import" aria-label="import" {{if $.Snapshot.Busy}}disabled{{end}}>
           <svg aria-hidden="true"><use href="#svgrepo-335260" /></svg>
         </button>
-        <input name="mbid" size="36" maxlength="36" placeholder="musicbrainz id" autocomplete="off">
-        <button class="icon-btn" name="mode" value="mbid" title="mbid" aria-label="mbid" {{if $.Snapshot.Busy}}disabled{{end}}>
-          <svg aria-hidden="true"><use href="#svgrepo-335241" /></svg>
-        </button>
+        <input name="mbid" size="36" maxlength="36" placeholder="musicbrainz id (optional)" autocomplete="off">
         <button class="icon-btn" name="mode" value="asis" title="as-is" aria-label="as-is" {{if $.Snapshot.Busy}}disabled{{end}}>
           <svg aria-hidden="true"><use href="#svgrepo-335238" /></svg>
         </button>
