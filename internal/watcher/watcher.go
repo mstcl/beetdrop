@@ -28,6 +28,7 @@ var (
 type Dir struct {
 	Name    string
 	Created time.Time
+	Files   int
 }
 
 // Listing is a snapshot of the watch root contents.
@@ -119,6 +120,7 @@ func (w *Watcher) scan() Listing {
 		l.Dirs = append(l.Dirs, Dir{
 			Name:    name,
 			Created: creationTime(filepath.Join(w.root, name)),
+			Files:   countFiles(filepath.Join(w.root, name)),
 		})
 	}
 
@@ -146,6 +148,33 @@ func (w *Watcher) listDir(name string) []string {
 	}
 
 	return out
+}
+
+// countFiles recursively counts regular files under dir, skipping hidden
+// entries and partial downloads.
+func countFiles(dir string) int {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0
+	}
+
+	n := 0
+
+	for _, e := range entries {
+		name := e.Name()
+
+		if strings.HasPrefix(name, ".") || IsTempFile(name) {
+			continue
+		}
+
+		if e.IsDir() {
+			n += countFiles(filepath.Join(dir, name))
+		} else {
+			n++
+		}
+	}
+
+	return n
 }
 
 // SafeJoin validates a user-submitted directory name against the watch root,

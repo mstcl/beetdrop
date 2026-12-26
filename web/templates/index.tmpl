@@ -57,15 +57,18 @@ button:hover {filter:brightness(1.1)}
 button:disabled {opacity:.5;cursor:not-allowed}
 button.danger {background:var(--danger)}
 .row button {font-size:.85rem;font-weight:400;padding:.25rem .6rem;min-height:2.25rem}
+.row .icon-btn {font-size:inherit;min-height:0;padding:.35rem .45rem}
 .icon-btn {padding:.35rem .45rem}
 .icon-btn svg {width:1em;height:1em;display:block}
 input {padding:.35rem .6rem;border:1px solid var(--tertiary);border-radius:.4rem;background:var(--background);color:var(--foreground);font:inherit}
 input[name=q] {width:100%}
+.row input {font-size:.85rem}
 input:focus {outline:2px solid var(--accent)}
 .row {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem 0;border-bottom:1px solid var(--tertiary)}
 .row:last-child {border-bottom:none}
 .row .folder {font-family:"JetBrains Mono",monospace;font-weight:600;margin-right:auto}
-.row form {display:flex;gap:.4rem;margin:0}
+.folder .muted {font-weight:400}
+.row form {display:flex;align-items:center;gap:.4rem;margin:0}
 #logbox {max-height:22rem;overflow-y:auto;background:var(--secondary);border-radius:.4rem;padding:.75rem;font-size:.8rem;white-space:pre-wrap;word-break:break-all;margin:.5rem 0 0}
 .logs-head {display:flex;align-items:center;gap:.75rem}
 table {width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem}
