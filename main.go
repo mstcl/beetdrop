@@ -109,12 +109,14 @@ func main() {
 
 	r.GET("/", a.Index)
 	r.GET("/partials/watch", a.Watch)
+	r.GET("/partials/rejected", a.Rejected)
 	r.GET("/partials/library", a.Library)
 	r.GET("/partials/logs", a.Logs)
 	r.POST("/partials/mbid", a.ValidateMBID)
 	r.POST("/import/scan", a.Scan)
 	r.POST("/import/resolve", a.Resolve)
 	r.POST("/watch/reject", a.Reject)
+	r.POST("/watch/unreject", a.Unreject)
 
 	r.IPExtractor = echo.ExtractIPDirect()
 	r.Server.ReadHeaderTimeout = 5 * time.Second

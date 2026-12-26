@@ -15,11 +15,11 @@
 </svg>
 <div class="logs-head">
     <h2>watch</h2>
-    <span class="muted">{{len .Listing.Dirs}} waiting{{if .Listing.Rejected}} ⋅ {{len .Listing.Rejected}} rejected{{end}}</span>
+    <span class="badge idle">{{len .Listing.Dirs}} waiting</span>
     <button class="icon-btn" title="refresh directory list" aria-label="refresh directory list" hx-get="/partials/watch?refresh=1" hx-target="#watch" hx-swap="innerHTML">
       <svg aria-hidden="true"><use href="#svgrepo-335247" /></svg>
     </button>
-    <button class="icon-btn" title="import all" aria-label="import all" hx-post="/import/scan" hx-target="#status" hx-swap="innerHTML" {{if .Snapshot.Busy}}disabled{{end}}>
+    <button class="icon-btn" title="import all" aria-label="import all" hx-post="/import/scan" hx-target="#status" hx-swap="innerHTML" {{if or .Snapshot.Busy (not .Listing.Dirs)}}disabled{{end}}>
       <svg aria-hidden="true"><use href="#svgrepo-335260" /></svg>
     </button>
 </div>
@@ -45,12 +45,6 @@
 </div>
 {{else}}
 <p class="muted">(・・;)ゞ ... nothing found </p>
-{{end}}
-{{if .Listing.Rejected}}
-<h3>rejected</h3>
-<ul class="muted">
-    {{range .Listing.Rejected}}<li><pre>{{.}}</pre></li>{{end}}
-</ul>
 {{end}}
 {{if .Snapshot.LastError}}<p class="error">last error: {{.Snapshot.LastError}}</p>{{end}}
 {{end}}

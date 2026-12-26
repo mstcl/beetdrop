@@ -104,6 +104,27 @@ func (a *App) Reject(e echo.Context) error {
 	return e.String(http.StatusOK, "moved "+folder+" to "+watcher.RejectedDirName)
 }
 
+// Unreject moves a quarantined folder from /watch/.rejected back to the
+// watch root.
+func (a *App) Unreject(e echo.Context) error {
+	folder := e.FormValue("folder")
+
+	path, err := watcher.SafeJoin(
+		filepath.Join(a.WatchDir, watcher.RejectedDirName), folder,
+	)
+	if err != nil {
+		return e.String(http.StatusBadRequest, "bad folder: "+err.Error())
+	}
+
+	if err := os.Rename(path, filepath.Join(a.WatchDir, folder)); err != nil {
+		return e.String(http.StatusInternalServerError, "unreject "+folder+": "+err.Error())
+	}
+
+	a.bumpWatch(e)
+
+	return e.String(http.StatusOK, "moved "+folder+" out of "+watcher.RejectedDirName)
+}
+
 // bumpWatch rescans the watch root immediately and asks the client to swap
 // in a fresh watch list.
 func (a *App) bumpWatch(e echo.Context) {

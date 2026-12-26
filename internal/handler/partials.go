@@ -59,6 +59,21 @@ func (a *App) Watch(e echo.Context) error {
 	return nil
 }
 
+// Rejected renders the collapsible list of quarantined directories with
+// per-directory unreject actions.
+func (a *App) Rejected(e echo.Context) error {
+	d := watchData{
+		Listing:  a.Watcher.Listing(),
+		Snapshot: a.Worker.Snapshot(),
+	}
+
+	if err := e.Render(http.StatusOK, "rejected", d); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "render rejected: "+err.Error())
+	}
+
+	return nil
+}
+
 // Library renders recent imports, or search results when ?q= is present.
 // Without a database (-db unset) it shows a placeholder instead.
 func (a *App) Library(e echo.Context) error {
