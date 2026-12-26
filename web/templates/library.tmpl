@@ -1,0 +1,19 @@
+{{define "library"}}
+{{if .NoDB}}
+<p class="muted">db not provided &mdash; pass <code>-db /path/to/library.db</code> to browse the beets library</p>
+{{else}}
+<p class="muted">{{.CountAlbums}} albums ⋅ {{.CountItems}} tracks{{if .Query}} ⋅ results for &ldquo;{{.Query}}&rdquo;{{end}}</p>
+<table>
+    <thead>
+        <tr><th>artist</th><th>album</th><th>year</th><th>added</th></tr>
+    </thead>
+    <tbody>
+    {{range .Albums}}
+        <tr><td>{{.Artist}}</td><td>{{.Album}}</td><td>{{.Year}}</td><td>{{.Added}}</td></tr>
+    {{else}}
+        <tr><td colspan="4" class="muted">no albums{{if .Query}} matching &ldquo;{{.Query}}&rdquo;{{end}}</td></tr>
+    {{end}}
+    </tbody>
+</table>
+{{end}}
+{{end}}

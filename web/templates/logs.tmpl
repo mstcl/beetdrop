@@ -1,0 +1,9 @@
+{{define "logs"}}
+<div class="logs-head">
+    <h2>logs</h2>
+    <span class="badge {{.Status}}">{{.Status}}{{if .Job}} ⋅ {{.Job.Folder}}{{end}}</span>
+</div>
+{{if .LastError}}<p class="error">last error: {{.LastError}}</p>{{end}}
+<pre id="logbox">{{range .Log}}{{.}}
+{{else}}<span class="muted">no beet output yet</span>{{end}}</pre>
+{{end}}

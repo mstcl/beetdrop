@@ -1,0 +1,139 @@
+package handler
+
+import (
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/labstack/echo/v4"
+	"github.com/mstcl/beetdrop/internal/watcher"
+	"github.com/mstcl/beetdrop/internal/worker"
+)
+
+// albumView is a row in the library table.
+type albumView struct {
+	Artist string
+	Album  string
+	Year   int64
+	Added  string
+	MBID   string
+}
+
+type libraryData struct {
+	NoDB        bool
+	CountAlbums int64
+	CountItems  int64
+	Query       string
+	Albums      []albumView
+}
+
+type watchData struct {
+	Listing  watcher.Listing
+	Snapshot worker.Snapshot
+}
+
+// Watch renders the watch folder list with per-folder resolve actions.
+func (a *App) Watch(e echo.Context) error {
+	d := watchData{
+		Listing:  a.Watcher.List(),
+		Snapshot: a.Worker.Snapshot(),
+	}
+
+	if err := e.Render(http.StatusOK, "watch", d); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "render watch: "+err.Error())
+	}
+
+	return nil
+}
+
+// Library renders recent imports, or search results when ?q= is present.
+// Without a database (-db unset) it shows a placeholder instead.
+func (a *App) Library(e echo.Context) error {
+	var d libraryData
+
+	if a.Store == nil {
+		d.NoDB = true
+
+		if err := e.Render(http.StatusOK, "library", d); err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, "render library: "+err.Error())
+		}
+
+		return nil
+	}
+
+	ctx := e.Request().Context()
+
+	counts, err := a.Store.Queries.CountAlbums(ctx)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "count albums: "+err.Error())
+	}
+
+	d.CountAlbums = counts
+
+	items, err := a.Store.Queries.CountItems(ctx)
+	if err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "count items: "+err.Error())
+	}
+
+	d.CountItems = items
+
+	q := strings.TrimSpace(e.QueryParam("q"))
+	d.Query = q
+	d.Albums = []albumView{}
+
+	if q == "" {
+		rows, err := a.Store.Queries.ListRecentAlbums(ctx, 20)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, "list albums: "+err.Error())
+		}
+
+		for _, r := range rows {
+			d.Albums = append(d.Albums, albumView{
+				Artist: r.Albumartist,
+				Album:  r.Album,
+				Year:   r.Year,
+				Added:  fmtAdded(r.Added),
+				MBID:   r.MbAlbumid,
+			})
+		}
+	} else {
+		rows, err := a.Store.Queries.SearchAlbums(ctx, q)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusInternalServerError, "search albums: "+err.Error())
+		}
+
+		for _, r := range rows {
+			d.Albums = append(d.Albums, albumView{
+				Artist: r.Albumartist,
+				Album:  r.Album,
+				Year:   r.Year,
+				Added:  fmtAdded(r.Added),
+				MBID:   r.MbAlbumid,
+			})
+		}
+	}
+
+	if err := e.Render(http.StatusOK, "library", d); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "render library: "+err.Error())
+	}
+
+	return nil
+}
+
+// Logs renders the live tail of the current/last beet job.
+func (a *App) Logs(e echo.Context) error {
+	if err := e.Render(http.StatusOK, "logs", a.Worker.Snapshot()); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "render logs: "+err.Error())
+	}
+
+	return nil
+}
+
+// fmtAdded renders a beets unix timestamp in human-readable format.
+func fmtAdded(f float64) string {
+	if f <= 0 {
+		return ""
+	}
+
+	return time.Unix(int64(f), 0).UTC().Format("2006-01-02")
+}
