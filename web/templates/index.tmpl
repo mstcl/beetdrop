@@ -78,7 +78,7 @@ footer {color:var(--muted);margin:2rem 0;text-align:center;font-size:.85rem}
     <h1>beetdrop</h1>
     <span class="muted">beets import daemon</span>
 </header>
-<section id="watch" hx-get="/partials/watch" hx-trigger="load, every 5s" hx-swap="innerHTML"></section>
+<section id="watch" hx-get="/partials/watch" hx-trigger="load, every 30s, refreshWatch from:body" hx-swap="innerHTML"></section>
 <section id="library">
     <h2>library</h2>
     <p><input name="q" placeholder="search albums or artists&hellip;" size="40" autocomplete="off"

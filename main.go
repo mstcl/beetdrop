@@ -39,11 +39,10 @@ var (
 		"",
 		"path to the beets library database for read-only library search (optional)",
 	)
-	auto     = flag.Bool("auto", false, "auto-queue imports when directories settle")
-	debounce = flag.Duration(
-		"debounce",
-		5*time.Second,
-		"how long a directory must stay quiet before it is ready",
+	poll = flag.Duration(
+		"poll",
+		30*time.Second,
+		"how often to rescan the watch directory for the live list",
 	)
 )
 
@@ -66,24 +65,11 @@ func main() {
 
 	wk := worker.New()
 
-	var onReady func(dir string)
-	if *auto {
-		onReady = func(dir string) {
-			if err := wk.Enqueue(worker.Job{Mode: worker.ModeAuto, Folder: dir}); err != nil {
-				log.Printf("auto import %s: %v", dir, err)
-			}
-		}
-	}
-
 	if err := os.MkdirAll(*watchDir, 0o755); err != nil {
 		log.Fatal("watch dir: ", err)
 	}
 
-	wt, err := watcher.New(*watchDir, *debounce, onReady)
-	if err != nil {
-		log.Fatal("watcher: ", err)
-	}
-	defer wt.Close()
+	wt := watcher.New(*watchDir, *poll)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

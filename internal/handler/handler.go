@@ -28,7 +28,8 @@ func NewTemplate(fsys fs.FS) *Template {
 	return &Template{
 		Template: template.Must(
 			template.New("").Funcs(template.FuncMap{
-				"fmtAdded": fmtAdded,
+				"fmtAdded":   fmtAdded,
+				"fmtCreated": fmtCreated,
 			}).ParseFS(fsys, "web/templates/*.tmpl"),
 		),
 	}
