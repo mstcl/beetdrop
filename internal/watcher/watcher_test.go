@@ -93,7 +93,7 @@ func TestListing(t *testing.T) {
 		}
 	}
 
-	if len(l.Rejected) != 1 || l.Rejected[0] != "bad-album" {
+	if len(l.Rejected) != 1 || l.Rejected[0].Name != "bad-album" {
 		t.Errorf("Rejected = %v", l.Rejected)
 	}
 }

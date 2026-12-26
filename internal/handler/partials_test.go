@@ -96,7 +96,7 @@ func TestRejectedPartialListsQuarantine(t *testing.T) {
 		t.Errorf("status = %d, want 200", w.Code)
 	}
 
-	for _, want := range []string{"<details", "demo", "unreject"} {
+	for _, want := range []string{"<details", "demo", "unreject", "files"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body missing %q:\n%s", want, body)
 		}

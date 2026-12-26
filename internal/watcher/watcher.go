@@ -24,7 +24,7 @@ var (
 	errInvalidName = errors.New("not a top-level directory name")
 )
 
-// Dir is a directory waiting in the watch root.
+// Dir is a directory in the watch root or in the quarantine.
 type Dir struct {
 	Name    string
 	Created time.Time
@@ -34,7 +34,7 @@ type Dir struct {
 // Listing is a snapshot of the watch root contents.
 type Listing struct {
 	Dirs     []Dir
-	Rejected []string
+	Rejected []Dir
 }
 
 // Watcher polls the watch root on an interval and keeps the latest listing
@@ -93,7 +93,7 @@ func (w *Watcher) Listing() Listing {
 }
 
 func (w *Watcher) scan() Listing {
-	l := Listing{Dirs: []Dir{}, Rejected: []string{}}
+	l := Listing{Dirs: []Dir{}, Rejected: []Dir{}}
 
 	entries, err := os.ReadDir(w.root)
 	if err != nil {
@@ -128,23 +128,35 @@ func (w *Watcher) scan() Listing {
 		return l.Dirs[i].Name < l.Dirs[j].Name
 	})
 
-	sort.Strings(l.Rejected)
+	sort.Slice(l.Rejected, func(i, j int) bool {
+		return l.Rejected[i].Name < l.Rejected[j].Name
+	})
 
 	return l
 }
 
-func (w *Watcher) listDir(name string) []string {
-	entries, err := os.ReadDir(filepath.Join(w.root, name))
+func (w *Watcher) listDir(parent string) []Dir {
+	entries, err := os.ReadDir(filepath.Join(w.root, parent))
 	if err != nil {
 		return nil
 	}
 
-	var out []string
+	var out []Dir
 
 	for _, e := range entries {
-		if e.IsDir() && !strings.HasPrefix(e.Name(), ".") {
-			out = append(out, e.Name())
+		name := e.Name()
+
+		if !e.IsDir() || strings.HasPrefix(name, ".") {
+			continue
 		}
+
+		p := filepath.Join(w.root, parent, name)
+
+		out = append(out, Dir{
+			Name:    name,
+			Created: creationTime(p),
+			Files:   countFiles(p),
+		})
 	}
 
 	return out
