@@ -5,6 +5,7 @@ tiny beet library importer
 ## Features
 
 - polls incoming directories on an interval and lets you import them manually
+- hide/unhide directories to permanently ignore them
 - on difficult imports, you can supply a MusicBrainz ID on a directory
 - ... or run as is, without any tagging
 - optionally, mount your beet library to see what's been recently imported
