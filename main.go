@@ -111,6 +111,7 @@ func main() {
 	r.GET("/partials/watch", a.Watch)
 	r.GET("/partials/library", a.Library)
 	r.GET("/partials/logs", a.Logs)
+	r.POST("/partials/mbid", a.ValidateMBID)
 	r.POST("/import/scan", a.Scan)
 	r.POST("/import/resolve", a.Resolve)
 	r.POST("/watch/reject", a.Reject)
