@@ -2,19 +2,20 @@
 <div class="logs-head">
     <h2>watch</h2>
     <span class="muted">{{len .Listing.Dirs}} waiting{{if .Listing.Rejected}} ⋅ {{len .Listing.Rejected}} rejected{{end}}</span>
+    <button hx-get="/partials/watch?refresh=1" hx-target="#watch" hx-swap="innerHTML">refresh</button>
     <button hx-post="/import/scan" hx-target="#status" hx-swap="innerHTML" {{if .Snapshot.Busy}}disabled{{end}}>scan /watch</button>
 </div>
 {{range .Listing.Dirs}}
 <div class="row">
-    <span class="folder">{{.}}</span>
+    <span class="folder">{{.Name}}{{if .Created}} <span class="muted">{{fmtCreated .Created}}</span>{{end}}</span>
     <form hx-post="/import/resolve" hx-target="#status" hx-swap="innerHTML">
-        <input type="hidden" name="folder" value="{{.}}">
+        <input type="hidden" name="folder" value="{{.Name}}">
         <input name="mbid" size="36" placeholder="musicbrainz id" autocomplete="off">
         <button name="mode" value="mbid" {{if $.Snapshot.Busy}}disabled{{end}}>mbid</button>
         <button name="mode" value="asis" {{if $.Snapshot.Busy}}disabled{{end}}>as-is</button>
     </form>
     <form hx-post="/watch/reject" hx-target="#status" hx-swap="innerHTML">
-        <input type="hidden" name="folder" value="{{.}}">
+        <input type="hidden" name="folder" value="{{.Name}}">
         <button class="danger" {{if $.Snapshot.Busy}}disabled{{end}}>reject</button>
     </form>
 </div>

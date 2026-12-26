@@ -95,9 +95,10 @@ func New() *Worker {
 // useful for tests.
 func NewWithBin(bin string) *Worker {
 	w := &Worker{
-		bin:  bin,
-		jobs: make(chan Job, jobCap),
-		log:  newRing(ringLines),
+		bin:    bin,
+		jobs:   make(chan Job, jobCap),
+		log:    newRing(ringLines),
+		status: StatusIdle,
 	}
 
 	go w.loop()

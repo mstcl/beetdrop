@@ -3,8 +3,8 @@ module github.com/mstcl/beetdrop
 go 1.26.0
 
 require (
-	github.com/fsnotify/fsnotify v1.10.1
 	github.com/labstack/echo/v4 v4.16.6
+	golang.org/x/sys v0.48.0
 	modernc.org/sqlite v1.42.2
 )
 
@@ -21,7 +21,6 @@ require (
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/exp v0.0.0-20250620022241-b7579e27df2b // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	modernc.org/libc v1.66.10 // indirect

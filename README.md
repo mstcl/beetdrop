@@ -4,11 +4,10 @@ tiny beet library importer
 
 ## Features
 
-- watches incoming directories and allows you to import them
+- polls incoming directories on an interval and lets you import them manually
 - on difficult imports, you can supply a MusicBrainz ID on a directory
 - ... or run as is, without any tagging
 - optionally, mount your beet library to see what's been recently imported
-- optionally, auto import once directories land (you might want to set a longer debounce)
 
 ## Flags
 
@@ -16,12 +15,10 @@ tiny beet library importer
 Usage of ./beetdrop:
   -addr string
     	address to listen on (default "0.0.0.0:8080")
-  -auto
-    	auto-queue imports when directories settle
   -db string
     	path to the beets library database for read-only library search (optional)
-  -debounce duration
-    	how long a directory must stay quiet before it is ready (default 5s)
+  -poll duration
+    	how often to rescan the watch directory for the live list (default 30s)
   -watch string
     	path watched for incoming directories (default "/watch")
 ```

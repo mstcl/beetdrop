@@ -1,6 +1,7 @@
 package watcher
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -67,7 +68,7 @@ func TestIsTempFile(t *testing.T) {
 	}
 }
 
-func TestList(t *testing.T) {
+func TestListing(t *testing.T) {
 	root := t.TempDir()
 
 	for _, dir := range []string{"album-a", "album-b", ".rejected", ".hidden", "skip.part"} {
@@ -80,11 +81,16 @@ func TestList(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	w := &Watcher{root: root}
-	l := w.List()
+	l := New(root, time.Minute).Listing()
 
-	if len(l.Dirs) != 2 || l.Dirs[0] != "album-a" || l.Dirs[1] != "album-b" {
-		t.Errorf("Dirs = %v", l.Dirs)
+	if len(l.Dirs) != 2 || l.Dirs[0].Name != "album-a" || l.Dirs[1].Name != "album-b" {
+		t.Fatalf("Dirs = %v", l.Dirs)
+	}
+
+	for _, d := range l.Dirs {
+		if d.Created.IsZero() {
+			t.Errorf("directory %q has no creation time", d.Name)
+		}
 	}
 
 	if len(l.Rejected) != 1 || l.Rejected[0] != "bad-album" {
@@ -92,30 +98,61 @@ func TestList(t *testing.T) {
 	}
 }
 
-func TestDebounce(t *testing.T) {
+func TestPollPicksUpNewDirectories(t *testing.T) {
 	root := t.TempDir()
-	dir := filepath.Join(root, "album")
 
+	w := New(root, 30*time.Millisecond)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	go w.Start(ctx)
+
+	dir := filepath.Join(root, "brand-new")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	ready := make(chan string, 1)
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		l := w.Listing()
 
-	w, err := New(root, 30*time.Millisecond, func(d string) { ready <- d })
-	if err != nil {
+		found := false
+		for _, d := range l.Dirs {
+			if d.Name == "brand-new" {
+				found = true
+			}
+		}
+
+		if found {
+			return
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatal("poller never picked up the new directory")
+		}
+
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func TestRefreshForcesRescan(t *testing.T) {
+	root := t.TempDir()
+
+	w := New(root, time.Hour) // effectively never ticks
+
+	if err := os.MkdirAll(filepath.Join(root, "late"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	defer w.Close()
 
-	w.touch("album")
+	if len(w.Listing().Dirs) != 0 {
+		t.Fatal("listing should be empty before refresh")
+	}
 
-	select {
-	case got := <-ready:
-		if got != dir {
-			t.Errorf("onReady got %q, want %q", got, dir)
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("onReady never fired")
+	w.Refresh()
+
+	l := w.Listing()
+	if len(l.Dirs) != 1 || l.Dirs[0].Name != "late" {
+		t.Errorf("Dirs = %v", l.Dirs)
 	}
 }

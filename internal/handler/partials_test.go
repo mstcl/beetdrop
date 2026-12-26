@@ -11,13 +11,13 @@ import (
 	"github.com/mstcl/beetdrop/internal/store"
 )
 
-func newTestContext(t *testing.T) (echo.Echo, *App) {
+func newTestContext(t *testing.T) (*echo.Echo, *App) {
 	t.Helper()
 
 	e := echo.New()
 	e.Renderer = NewTemplate(os.DirFS("../.."))
 
-	return *e, &App{}
+	return e, &App{}
 }
 
 // openTestStore opens the repo's sample database if it exists.

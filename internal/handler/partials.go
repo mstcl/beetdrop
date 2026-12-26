@@ -32,10 +32,16 @@ type watchData struct {
 	Snapshot worker.Snapshot
 }
 
-// Watch renders the watch folder list with per-folder resolve actions.
+// Watch renders the watch directory list with per-directory resolve actions.
+// ?refresh=1 forces an immediate rescan; otherwise the watcher's cached
+// listing (polled every -poll interval) is served.
 func (a *App) Watch(e echo.Context) error {
+	if e.QueryParam("refresh") != "" {
+		a.Watcher.Refresh()
+	}
+
 	d := watchData{
-		Listing:  a.Watcher.List(),
+		Listing:  a.Watcher.Listing(),
 		Snapshot: a.Worker.Snapshot(),
 	}
 
@@ -136,4 +142,13 @@ func fmtAdded(f float64) string {
 	}
 
 	return time.Unix(int64(f), 0).UTC().Format("2006-01-02")
+}
+
+// fmtCreated renders a watch directory's creation time in human-readable format.
+func fmtCreated(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+
+	return t.Format("2006-01-02")
 }

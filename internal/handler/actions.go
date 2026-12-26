@@ -20,6 +20,8 @@ func (a *App) Scan(e echo.Context) error {
 		return e.String(http.StatusConflict, "a job is already queued")
 	}
 
+	a.bumpWatch(e)
+
 	return e.String(http.StatusAccepted, "queued "+j.String())
 }
 
@@ -54,6 +56,8 @@ func (a *App) Resolve(e echo.Context) error {
 		return e.String(http.StatusConflict, "a job is already queued")
 	}
 
+	a.bumpWatch(e)
+
 	return e.String(http.StatusAccepted, "queued "+j.String())
 }
 
@@ -76,5 +80,14 @@ func (a *App) Reject(e echo.Context) error {
 		return e.String(http.StatusInternalServerError, "reject "+folder+": "+err.Error())
 	}
 
+	a.bumpWatch(e)
+
 	return e.String(http.StatusOK, "moved "+folder+" to "+watcher.RejectedDirName)
+}
+
+// bumpWatch rescans the watch root immediately and asks the client to swap
+// in a fresh watch list.
+func (a *App) bumpWatch(e echo.Context) {
+	a.Watcher.Refresh()
+	e.Response().Header().Set("HX-Trigger", "refreshWatch")
 }
