@@ -70,11 +70,11 @@ func TestResolveAsIs(t *testing.T) {
 	}
 }
 
-func TestResolveMBIDValid(t *testing.T) {
+func TestResolveImportUsesMBIDWhenProvided(t *testing.T) {
 	a := newActionApp(t)
 
 	mbid := "1b52af72-56e7-4a03-b6d1-1e3a4f6e2f5a"
-	w := postResolve(t, a, url.Values{"folder": {"demo"}, "mode": {"mbid"}, "mbid": {mbid}})
+	w := postResolve(t, a, url.Values{"folder": {"demo"}, "mode": {"auto"}, "mbid": {mbid}})
 
 	if w.Code != http.StatusAccepted {
 		t.Errorf("status = %d, want %d: %s", w.Code, http.StatusAccepted, w.Body.String())
@@ -85,9 +85,22 @@ func TestResolveMBIDValid(t *testing.T) {
 	}
 }
 
+func TestResolveImportIgnoresEmptyMBID(t *testing.T) {
+	a := newActionApp(t)
+
+	w := postResolve(t, a, url.Values{"folder": {"demo"}, "mode": {"auto"}, "mbid": {"   "}})
+
+	if w.Code != http.StatusAccepted {
+		t.Errorf("status = %d, want %d: %s", w.Code, http.StatusAccepted, w.Body.String())
+	}
+
+	if strings.Contains(w.Body.String(), "search-id") {
+		t.Errorf("empty mbid must not trigger search-id, got: %s", w.Body.String())
+	}
+}
+
 func TestResolveMBIDInvalid(t *testing.T) {
 	for _, mbid := range []string{
-		"",
 		"not-a-uuid",
 		"1b52af7256e74a03b6d11e3a4f6e2f5a",
 		"1b52af72-56e7-4a03-b6d1-1e3a4f6e2f5",
@@ -97,7 +110,7 @@ func TestResolveMBIDInvalid(t *testing.T) {
 	} {
 		a := newActionApp(t)
 
-		w := postResolve(t, a, url.Values{"folder": {"demo"}, "mode": {"mbid"}, "mbid": {mbid}})
+		w := postResolve(t, a, url.Values{"folder": {"demo"}, "mode": {"auto"}, "mbid": {mbid}})
 
 		if w.Code != http.StatusBadRequest {
 			t.Errorf("mbid %q: status = %d, want %d", mbid, w.Code, http.StatusBadRequest)
