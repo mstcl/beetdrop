@@ -31,6 +31,7 @@ func NewTemplate(fsys fs.FS) *Template {
 				"fmtAdded":   fmtAdded,
 				"fmtCreated": fmtCreated,
 				"gitVersion": GitVersion,
+				"mbidInit":   func(mbid string) mbidField { return mbidField{MBID: mbid} },
 			}).ParseFS(fsys, "web/templates/*.tmpl"),
 		),
 	}

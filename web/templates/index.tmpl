@@ -45,6 +45,11 @@ h3 {font-size:.95rem;margin:.5rem 0 .25rem;color:var(--muted)}
 section {margin:1.75rem 0;padding:1rem 1.25rem;background:var(--background-2);border:1px solid var(--tertiary);border-radius:.5rem}
 .muted {color:var(--muted);font-size:.85rem}
 .error {color:var(--danger);font-size:.85rem}
+.error-message {color:var(--danger);font-size:.8rem}
+.mbid-field {position:relative}
+.mbid-field .error-message {position:absolute;right:calc(100% + 2.6rem);top:50%;transform:translateY(-50%);white-space:nowrap;z-index:1}
+.error input {outline:2px solid var(--danger)}
+.valid input {outline:2px solid var(--ok)}
 code, pre, input[name=mbid] {font-family:"JetBrains Mono",monospace}
 header {display:flex;align-items:baseline;gap:.75rem;margin-top:2rem}
 header .muted {font-size:.85rem}
@@ -105,6 +110,10 @@ footer {color:var(--muted);margin:2rem 0;text-align:center;font-size:.85rem}
 document.body.addEventListener('htmx:afterSwap', () => {
     const box = document.getElementById('logbox')
     if (box) box.scrollTop = box.scrollHeight
+})
+document.body.addEventListener('htmx:responseError', (evt) => {
+    const s = document.getElementById('status')
+    if (s) s.textContent = evt.detail.xhr.responseText
 })
 </script>
 </body>

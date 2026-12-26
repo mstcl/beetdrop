@@ -32,6 +32,13 @@ type watchData struct {
 	Snapshot worker.Snapshot
 }
 
+// mbidField represents the musicbrainz id input fragment
+type mbidField struct {
+	MBID    string
+	Status  string // "valid" / "error" / "empty"
+	Message string
+}
+
 // Watch renders the watch directory list with per-directory resolve actions.
 // ?refresh=1 forces an immediate rescan; otherwise the watcher's cached
 // listing (polled every -poll interval) is served.
@@ -121,6 +128,28 @@ func (a *App) Library(e echo.Context) error {
 
 	if err := e.Render(http.StatusOK, "library", d); err != nil {
 		return echo.NewHTTPError(http.StatusInternalServerError, "render library: "+err.Error())
+	}
+
+	return nil
+}
+
+// ValidateMBID renders the mbid input fragment with inline validation state.
+func (a *App) ValidateMBID(e echo.Context) error {
+	mbid := strings.TrimSpace(e.FormValue("mbid"))
+
+	d := mbidField{MBID: mbid}
+
+	switch {
+	case mbid == "":
+	case validMBID(mbid):
+		d.Status = "valid"
+	default:
+		d.Status = "error"
+		d.Message = "invalid mbid"
+	}
+
+	if err := e.Render(http.StatusOK, "mbidfield", d); err != nil {
+		return echo.NewHTTPError(http.StatusInternalServerError, "render mbidfield: "+err.Error())
 	}
 
 	return nil

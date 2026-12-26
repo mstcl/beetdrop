@@ -127,3 +127,31 @@ func TestResolveUnknownMode(t *testing.T) {
 		t.Errorf("status = %d, want %d", w.Code, http.StatusBadRequest)
 	}
 }
+
+func TestValidateMBIDFragment(t *testing.T) {
+	e := echo.New()
+	e.Renderer = NewTemplate(os.DirFS("../.."))
+	a := newActionApp(t)
+
+	post := func(mbid string) string {
+		req := httptest.NewRequest(http.MethodPost, "/partials/mbid", strings.NewReader(url.Values{"mbid": {mbid}}.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		w := httptest.NewRecorder()
+		if err := a.ValidateMBID(e.NewContext(req, w)); err != nil {
+			t.Fatalf("validate: %v", err)
+		}
+		return w.Body.String()
+	}
+
+	if out := post("1b52af72-56e7-4a03-b6d1-1e3a4f6e2f5a"); !strings.Contains(out, `class="mbid-field valid"`) || !strings.Contains(out, "✓") {
+		t.Errorf("valid mbid fragment wrong:\n%s", out)
+	}
+
+	if out := post("nope"); !strings.Contains(out, `class="mbid-field error"`) || !strings.Contains(out, "error-message") {
+		t.Errorf("invalid mbid fragment wrong:\n%s", out)
+	}
+
+	if out := post(""); strings.Contains(out, `class="mbid-field valid"`) || strings.Contains(out, `class="mbid-field error"`) {
+		t.Errorf("empty mbid should have no state:\n%s", out)
+	}
+}
