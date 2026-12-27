@@ -6,7 +6,7 @@ WORKDIR /build
 
 COPY . /build
 
-RUN go mod tidy && go build -ldflags "-w -s" -o beetdrop main.go
+RUN go mod tidy && go build -ldflags "-w -s" .
 
 FROM python:3-alpine
 
