@@ -10,6 +10,8 @@ RUN go mod tidy && go build -ldflags "-w -s" .
 
 FROM python:3-alpine
 
+ENV BEETSDIR=/config
+
 RUN pip install --no-cache-dir "beets[lastgenre,fetchart]" beets-filetote
 
 WORKDIR /app
