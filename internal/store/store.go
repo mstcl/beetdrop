@@ -22,8 +22,13 @@ type Store struct {
 // Open opens the beet db read-only and runs the pragmas needed to
 // coexist with a live beets process.
 func Open(path string) (*Store, error) {
-	if _, err := os.Stat(path); err != nil {
-		return nil, fmt.Errorf("open library database: %w", err)
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, fmt.Errorf("open library database: path not found: %s", path)
+	}
+
+	if info.IsDir() {
+		return nil, fmt.Errorf("open library database: path is a directory, not a file: %s", path)
 	}
 
 	dsn := fmt.Sprintf(
