@@ -23,3 +23,16 @@ Usage of ./beetdrop:
   -watch string
     	path watched for incoming directories (default "/watch")
 ```
+
+## Notes
+
+- If you use beets both locally and with beetdrop packaged in a container, keep in mind the potential version drift.
+- Directories mounted inside the container should match what's in beets `config.yaml`,
+    same with `BEETSDIR`.
+- There is no user management and no authentication. Use forward auth or the various
+    authentication proxies.
+
+## TODO
+
+- Fix empty directory post-import
+- UI font sizing a bit janky still
